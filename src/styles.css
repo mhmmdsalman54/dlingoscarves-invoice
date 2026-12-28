@@ -4,6 +4,11 @@
   padding: 0;
 }
 
+html,
+body {
+  overflow-x: hidden;
+}
+
 body {
   background: #F4F1EA;
   color: #1E2922;
@@ -419,9 +424,13 @@ body {
   color: #6B7A70;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 980px) {
   .portal-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .portal-card:last-child {
+    grid-column: 1 / -1;
   }
 
   .portal-info-bar {
@@ -435,7 +444,66 @@ body {
   }
 
   .portal-main {
-    padding: 32px 16px;
+    padding: 36px 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .portal-topbar-inner {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .portal-brand img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .portal-brand-name {
+    font-size: 18px;
+  }
+
+  .portal-topbar-meta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .portal-main {
+    padding: 24px 16px 28px;
+    gap: 20px;
+  }
+
+  .portal-title {
+    font-size: 24px;
+  }
+
+  .portal-lead {
+    font-size: 13px;
+  }
+
+  .portal-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .portal-card {
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .portal-card:last-child {
+    grid-column: auto;
+  }
+
+  .portal-info-bar {
+    padding: 14px 16px;
+  }
+
+  .portal-footer-inner {
+    padding: 14px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
 }
 
@@ -890,6 +958,7 @@ body {
   background: #F6DAD4;
 }
 
+.discount-card input[type="text"],
 .discount-card input[type="number"] {
   flex: 1;
   min-width: 0;
@@ -903,6 +972,7 @@ body {
   font-family: inherit;
 }
 
+.discount-card input[type="text"]:focus,
 .discount-card input[type="number"]:focus {
   outline: none;
   border-color: #2D4A3E;
@@ -1003,6 +1073,57 @@ body {
 .preview-pane {
   display: flex;
   justify-content: center;
+  min-width: 0;
+  width: 100%;
+}
+
+/* ================= MOBILE VIEW TABS ================= */
+.mobile-view-tabs {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 19;
+  background: #FAF8F5;
+  border-bottom: 1px solid #E2DDD5;
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+.mobile-tab-btn {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 9px;
+  border: 1px solid #DDD6CB;
+  background: #FFFFFF;
+  color: #55635A;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.mobile-tab-btn.active {
+  background: #2D4A3E;
+  color: #FFFFFF;
+  border-color: #2D4A3E;
+  box-shadow: 0 2px 6px rgba(45, 74, 62, 0.2);
+}
+
+.invoice-table-hint {
+  display: none;
+  font-size: 10px;
+  color: #6B7A70;
+  margin-bottom: 6px;
+  text-align: right;
+  font-style: italic;
+}
+
+.invoice-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 16px;
 }
 
 /* ================= INVOICE A4 STYLING ================= */
@@ -1172,7 +1293,7 @@ body {
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 
 .invoice-table thead th {
@@ -1662,8 +1783,14 @@ body {
 }
 
 .thermal-footer .barcode-sim {
-  font-size: 14px;
-  letter-spacing: 3px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.thermal-receipt-paper.size-58 .thermal-footer .barcode-sim {
+  font-size: 10px;
+  letter-spacing: 1px;
 }
 
 .thermal-syukron {
@@ -1679,14 +1806,254 @@ body {
   margin-top: 2px;
 }
 
-/* ================= RESPONSIVE ================= */
-@media (max-width: 960px) {
+/* ================= PDF EXPORT DESKTOP LOCK ================= */
+.invoice-a4-paper.pdf-export-a4 {
+  width: 740px !important;
+  max-width: 740px !important;
+  padding: 36px 40px !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.invoice-a4-paper.pdf-export-a4 .invoice-letterhead {
+  flex-direction: row !important;
+  align-items: flex-start !important;
+}
+
+.invoice-a4-paper.pdf-export-a4 .doc-badge-right {
+  text-align: right !important;
+  width: auto !important;
+  border-top: none !important;
+  padding-top: 0 !important;
+}
+
+.invoice-a4-paper.pdf-export-a4 .invoice-meta-grid {
+  grid-template-columns: 1fr 1fr !important;
+}
+
+.invoice-a4-paper.pdf-export-a4 .invoice-bottom-grid {
+  grid-template-columns: 1.4fr 1fr !important;
+}
+
+.invoice-a4-paper.pdf-export-a4 .invoice-table-scroll {
+  overflow: visible !important;
+}
+
+.invoice-a4-paper.pdf-export-a4 .invoice-table {
+  min-width: 0 !important;
+}
+
+.invoice-a4-paper.pdf-export-a4 .invoice-table-hint {
+  display: none !important;
+}
+
+/* ================= RESPONSIVE (TABLET & PHONE) ================= */
+@media (max-width: 1024px) {
+  .toolbar {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
   .workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: 310px 1fr;
+    gap: 18px;
+    padding: 20px 14px 32px;
   }
 
   .invoice-a4-paper {
-    padding: 24px 20px;
+    padding: 28px 24px;
+  }
+}
+
+@media (max-width: 960px) {
+  .toolbar {
+    position: relative;
+  }
+
+  .btn-desktop-only {
+    display: none;
+  }
+
+  .mobile-view-tabs {
+    display: flex;
+  }
+
+  .workspace,
+  .workspace-struk,
+  .workspace.hide-editor,
+  .workspace-struk.hide-editor {
+    grid-template-columns: 1fr;
+    max-width: 780px;
+    padding: 16px 14px 36px;
+  }
+
+  .workspace.mobile-tab-editor .preview-pane {
+    display: none;
+  }
+
+  .workspace.mobile-tab-preview .editor-panel {
+    display: none;
+  }
+
+  .workspace.mobile-tab-preview .preview-pane {
+    display: flex;
+  }
+}
+
+@media (max-width: 767px) {
+  .toolbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .toolbar-left {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .toolbar-left::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toolbar-title {
+    white-space: nowrap;
+    font-size: 13px;
+  }
+
+  .nav-link {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 7px 11px;
+  }
+
+  .toolbar-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .toolbar-actions .size-toggle {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  .toolbar-actions .size-btn {
+    flex: 1;
+    padding: 7px 10px;
+  }
+
+  .toolbar-actions .btn {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+  }
+
+  .toolbar-actions .btn-primary {
+    grid-column: 1 / -1;
+  }
+
+  .editor-panel {
+    padding: 14px;
+  }
+
+  .field input,
+  .field select,
+  .item-editor-card input,
+  .discount-card-top select,
+  .discount-card input[type="text"],
+  .discount-card input[type="number"] {
+    font-size: 16px;
+    height: 40px;
+  }
+
+  .invoice-a4-paper {
+    padding: 20px 16px;
+    border-radius: 10px;
+  }
+
+  .invoice-letterhead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .brand-left {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .brand-badge-img {
+    width: 46px;
+    height: 46px;
+  }
+
+  .brand-title {
+    font-size: 20px;
+  }
+
+  .doc-badge-right {
+    width: 100%;
+    text-align: left;
+    border-top: 1px dashed #E2DDD5;
+    padding-top: 10px;
+  }
+
+  .invoice-meta-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .invoice-table-hint {
+    display: block;
+  }
+
+  .invoice-table {
+    min-width: 560px;
+  }
+
+  .invoice-bottom-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .signature-title {
+    margin-bottom: 34px;
+  }
+
+  .thermal-receipt-paper {
+    max-width: 100%;
+  }
+
+  .thermal-receipt-paper.size-58 {
+    max-width: 260px;
+  }
+}
+
+@media (max-width: 480px) {
+  .field-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .item-editor-row {
+    grid-template-columns: 76px 1fr;
+  }
+
+  .item-editor-row .item-mini-field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .meta-row-item {
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .meta-row {
+    gap: 6px;
   }
 }
 
@@ -1715,15 +2082,33 @@ body {
     display: none !important;
   }
 
-  .workspace {
+  .workspace,
+  .workspace.mobile-tab-editor,
+  .workspace.mobile-tab-preview {
     display: block !important;
     max-width: none !important;
     padding: 0 !important;
     margin: 0 !important;
   }
 
-  .preview-pane {
+  .preview-pane,
+  .workspace.mobile-tab-editor .preview-pane,
+  .workspace.mobile-tab-preview .preview-pane {
     display: block !important;
+  }
+
+  .editor-panel,
+  .workspace.mobile-tab-editor .editor-panel,
+  .workspace.mobile-tab-preview .editor-panel {
+    display: none !important;
+  }
+
+  .invoice-table-scroll {
+    overflow: visible !important;
+  }
+
+  .invoice-table {
+    min-width: 0 !important;
   }
 
   .invoice-a4-paper {

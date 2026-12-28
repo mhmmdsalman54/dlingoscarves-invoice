@@ -26,10 +26,33 @@ export async function exportElementToPdf({
 
   try {
     const canvas = await html2canvas(el, {
-      scale: 2.5,
+      scale: mode === 'thermal' ? 2.5 : 2.2,
       useCORS: true,
       backgroundColor: '#FFFFFF',
-      logging: false
+      logging: false,
+      windowWidth: mode === 'a4' ? 1200 : undefined,
+      onclone: (clonedDoc) => {
+        const clonedEl = clonedDoc.getElementById(elementId);
+        if (!clonedEl) return;
+
+        clonedEl.style.boxShadow = 'none';
+        clonedEl.style.borderRadius = '0';
+
+        if (mode === 'a4') {
+          clonedEl.classList.add('pdf-export-a4');
+          clonedEl.style.width = '740px';
+          clonedEl.style.maxWidth = '740px';
+          clonedEl.style.padding = '36px 40px';
+          const scrollWrap = clonedEl.querySelector('.invoice-table-scroll');
+          if (scrollWrap) {
+            scrollWrap.style.overflow = 'visible';
+          }
+          const tableHint = clonedEl.querySelector('.invoice-table-hint');
+          if (tableHint) {
+            tableHint.style.display = 'none';
+          }
+        }
+      }
     });
 
     const imgData = canvas.toDataURL('image/png');
@@ -117,4 +140,3 @@ export async function exportElementToPdf({
     el.style.borderRadius = prevRadius;
   }
 }
-

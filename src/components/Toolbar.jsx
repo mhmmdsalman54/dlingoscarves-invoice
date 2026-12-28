@@ -75,7 +75,7 @@ export default function Toolbar({
         )}
         <button
           type="button"
-          className="btn btn-secondary"
+          className="btn btn-secondary btn-desktop-only"
           onClick={onToggleEditor}
         >
           {editorVisible ? 'Sembunyikan Editor' : 'Tampilkan Editor'}

@@ -103,7 +103,11 @@ export default function InvoiceDocument({ mode, data }) {
         </div>
       </div>
 
-      <table className="invoice-table">
+      <div className="invoice-table-hint no-print">
+        Geser tabel ke samping untuk melihat semua kolom &rarr;
+      </div>
+      <div className="invoice-table-scroll">
+        <table className="invoice-table">
         <thead>
           <tr>
             <th className="col-no">No.</th>
@@ -214,7 +218,8 @@ export default function InvoiceDocument({ mode, data }) {
             </td>
           </tr>
         </tfoot>
-      </table>
+        </table>
+      </div>
 
       <div className="invoice-bottom-grid">
         <div className="terms-box">

@@ -23,6 +23,7 @@ function getRouteFromHash() {
 export default function App() {
   const [route, setRoute] = useState(getRouteFromHash);
   const [editorVisible, setEditorVisible] = useState(true);
+  const [mobileTab, setMobileTab] = useState('editor');
   const [paperSize, setPaperSize] = useState('80');
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
@@ -52,6 +53,7 @@ export default function App() {
 
   function navigate(nextRoute) {
     setRoute(nextRoute);
+    setMobileTab('editor');
     window.location.hash = nextRoute === 'home' ? '#/' : `#/${nextRoute}`;
   }
 
@@ -112,6 +114,12 @@ export default function App() {
     setDownloadingPdf(true);
     try {
       markCurrentUsed();
+      if (window.innerWidth <= 960 && mobileTab !== 'preview') {
+        setMobileTab('preview');
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        );
+      }
       if (route === 'pembayaran') {
         await exportElementToPdf({
           filename: `${pembayaranData.invoice_no || 'invoice-pembayaran'}-pembayaran`,
@@ -137,6 +145,31 @@ export default function App() {
     }
   }
 
+  function renderMobileTabs(previewLabel = 'Preview Dokumen') {
+    return (
+      <div className="mobile-view-tabs no-print" role="tablist" aria-label="Pilih tampilan">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === 'editor'}
+          className={`mobile-tab-btn ${mobileTab === 'editor' ? 'active' : ''}`}
+          onClick={() => setMobileTab('editor')}
+        >
+          Edit Data
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === 'preview'}
+          className={`mobile-tab-btn ${mobileTab === 'preview' ? 'active' : ''}`}
+          onClick={() => setMobileTab('preview')}
+        >
+          {previewLabel}
+        </button>
+      </div>
+    );
+  }
+
   if (route === 'home') {
     return <HomeSelector onNavigate={navigate} />;
   }
@@ -156,7 +189,10 @@ export default function App() {
           downloadingPdf={downloadingPdf}
           onPrint={handlePrint}
         />
-        <main className={`workspace ${editorVisible ? '' : 'hide-editor'}`}>
+        {renderMobileTabs('Preview Invoice')}
+        <main
+          className={`workspace mobile-tab-${mobileTab} ${editorVisible ? '' : 'hide-editor'}`}
+        >
           {editorVisible && (
             <TransactionEditor
               key="pembayaran"
@@ -194,7 +230,10 @@ export default function App() {
           downloadingPdf={downloadingPdf}
           onPrint={handlePrint}
         />
-        <main className={`workspace ${editorVisible ? '' : 'hide-editor'}`}>
+        {renderMobileTabs('Preview Invoice')}
+        <main
+          className={`workspace mobile-tab-${mobileTab} ${editorVisible ? '' : 'hide-editor'}`}
+        >
           {editorVisible && (
             <TransactionEditor
               key="pelunasan"
@@ -235,8 +274,9 @@ export default function App() {
         onPrint={handlePrint}
         printLabel="Cetak Struk"
       />
+      {renderMobileTabs('Preview Struk')}
       <main
-        className={`workspace workspace-struk ${editorVisible ? '' : 'hide-editor'}`}
+        className={`workspace workspace-struk mobile-tab-${mobileTab} ${editorVisible ? '' : 'hide-editor'}`}
       >
         {editorVisible && (
           <TransactionEditor
