@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Struk Kasir Termal — Dlingoscarves</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #F4F1EA;
+      color: #1E2922;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    .font-serif {
+      font-family: Georgia, Cambria, 'Times New Roman', serif;
+    }
+
+    .font-mono {
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    /* ================= TOOLBAR & PANEL EDIT (NON-PRINT) ================= */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #FAF8F5;
+      border-bottom: 1px solid #E8E4DE;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #2D4A3E;
+    }
+
+    .nav-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: #55635A;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid #E8E4DE;
+      background: #FFFFFF;
+    }
+
+    .nav-link:hover {
+      background: #F0ECE4;
+      color: #2D4A3E;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .size-toggle {
+      display: inline-flex;
+      background: #EAE6DF;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+
+    .size-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 600;
+      color: #55635A;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .size-btn.active {
+      background: #FFFFFF;
+      color: #2D4A3E;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      border: 1px solid #D1CAC0;
+      color: #2D4A3E;
+    }
+
+    .btn-secondary:hover {
+      background: #F0ECE4;
+    }
+
+    .btn-primary {
+      background: #2D4A3E;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(45, 74, 62, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: #233B31;
+    }
+
+    .btn-danger-ghost {
+      background: #FBEBE8;
+      color: #9E3B2E;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .workspace {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .workspace.hide-editor {
+      grid-template-columns: 1fr;
+      max-width: 440px;
+    }
+
+    .workspace.hide-editor .editor-panel {
+      display: none;
+    }
+
+    .editor-panel {
+      background: #FFFFFF;
+      border: 1px solid #E8E4DE;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+      font-size: 12px;
+    }
+
+    .editor-heading {
+      font-size: 13px;
+      font-weight: 700;
+      color: #2D4A3E;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #F0ECE4;
+    }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #55635A;
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid #E2DDD5;
+      background: #FAF8F5;
+      font-size: 12px;
+      color: #1E2922;
+      font-family: inherit;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: #2D4A3E;
+      background: #FFFFFF;
+    }
+
+    .items-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #F0ECE4;
+    }
+
+    .item-editor-card {
+      background: #FAF8F5;
+      border: 1px solid #EAE6DF;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item-editor-row {
+      display: grid;
+      grid-template-columns: 1fr 64px 96px;
+      gap: 6px;
+    }
+
+    .item-editor-card input {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid #E2DDD5;
+      background: #FFFFFF;
+      font-size: 11px;
+      color: #1E2922;
+      font-family: inherit;
+    }
+
+    .preview-pane {
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ================= THERMAL RECEIPT STYLING (DUPLIKAT ReceiptModal.vue) ================= */
+    .thermal-receipt-paper {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 360px;
+      padding: 24px 20px;
+      border-radius: 6px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      color: #1E2922;
+    }
+
+    .thermal-receipt-paper.size-58 {
+      max-width: 245px;
+      padding: 16px 12px;
+      font-size: 10px;
+    }
+
+    .thermal-header {
+      text-align: center;
+    }
+
+    .thermal-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin: 0 auto 6px auto;
+      display: block;
+      border: 1px solid #E8E4DE;
+    }
+
+    .thermal-store-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #1E2922;
+      margin: 0 0 2px 0;
+    }
+
+    .thermal-store-sub {
+      font-size: 10px;
+      color: #6B7A70;
+      margin: 0;
+    }
+
+    .thermal-store-address {
+      font-size: 9px;
+      color: #8C9990;
+      margin: 2px 0 0 0;
+    }
+
+    .thermal-divider-dashed {
+      border-bottom: 1px dashed #6B7A70;
+      margin: 10px 0;
+    }
+
+    .thermal-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 10px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meta-row span:last-child,
+    .meta-row strong:last-child {
+      text-align: right;
+    }
+
+    .thermal-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .thermal-item-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .thermal-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .thermal-item-name {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .text-muted {
+      color: #6B7A70;
+    }
+
+    .item-math {
+      font-size: 10px;
+      color: #6B7A70;
+    }
+
+    .thermal-item-subtotal {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .thermal-totals {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+    }
+
+    .thermal-receipt-paper.size-58 .thermal-totals {
+      font-size: 10px;
+    }
+
+    .thermal-summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .text-emerald {
+      color: #2D5A43 !important;
+      font-weight: 600;
+    }
+
+    .grand-total-thermal {
+      font-size: 14px;
+      font-weight: 800;
+      color: #2D4A3E;
+      border-top: 1px dashed #6B7A70;
+      padding-top: 6px;
+      margin-top: 2px;
+    }
+
+    .status-badge-row {
+      margin-top: 4px;
+    }
+
+    .status-pill {
+      background-color: #E8F3EE;
+      color: #2D5A43;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .thermal-bank-info {
+      text-align: center;
+      font-size: 9px;
+      color: #1E2922;
+      line-height: 1.45;
+    }
+
+    .thermal-bank-title {
+      font-weight: 700;
+      color: #2D4A3E;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .thermal-footer {
+      text-align: center;
+      font-size: 9px;
+      color: #6B7A70;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .barcode-sim {
+      font-family: monospace;
+      font-size: 14px;
+      letter-spacing: 3px;
+      font-weight: 800;
+      color: #1E2922;
+    }
+
+    .thermal-syukron {
+      font-size: 12px;
+      font-weight: 800;
+      color: #2D4A3E;
+      margin-top: 6px;
+    }
+
+    .thermal-retur-note {
+      font-size: 8px;
+      color: #8C9990;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ================= PRINT MEDIA QUERY ================= */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .preview-pane {
+        display: block !important;
+      }
+
+      .thermal-receipt-paper {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 auto !important;
+        max-width: 80mm !important;
+        padding: 4mm !important;
+      }
+
+      .thermal-receipt-paper.size-58 {
+        max-width: 58mm !important;
+        padding: 3mm !important;
+      }
+
+      @page {
+        size: auto;
+        margin: 2mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Toolbar Non-Print -->
+  <header class="toolbar no-print">
+    <div class="toolbar-left">
+      <span class="toolbar-title">Struk Kasir Termal — Mode Mandiri</span>
+      <a class="nav-link" href="./invoice-pembayaran.html">Invoice Pembayaran</a>
+      <a class="nav-link" href="./invoice-pelunasan.html">Invoice Pelunasan</a>
+    </div>
+    <div class="toolbar-actions">
+      <div class="size-toggle" role="group" aria-label="Ukuran kertas struk">
+        <button type="button" id="size58Btn" class="size-btn">58mm</button>
+        <button type="button" id="size80Btn" class="size-btn active">80mm</button>
+      </div>
+      <button type="button" id="toggleEditorBtn" class="btn btn-secondary">Sembunyikan Editor</button>
+      <button type="button" id="resetBtn" class="btn btn-secondary">Reset Contoh</button>
+      <button type="button" id="printBtn" class="btn btn-primary">Cetak Struk</button>
+    </div>
+  </header>
+
+  <main id="workspace" class="workspace">
+    <!-- Panel Edit Data Struk -->
+    <aside class="editor-panel no-print" aria-label="Editor Data Struk">
+      <div class="editor-heading">Data Struk</div>
+
+      <div class="field-grid-2">
+        <div class="field">
+          <label for="f-invoice-no">No. Nota</label>
+          <input id="f-invoice-no" type="text" />
+        </div>
+        <div class="field">
+          <label for="f-date">Waktu</label>
+          <input id="f-date" type="text" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-customer">Pelanggan</label>
+        <input id="f-customer" type="text" />
+      </div>
+
+      <div class="field-grid-2">
+        <div class="field">
+          <label for="f-customer-type">Tipe Pelanggan</label>
+          <select id="f-customer-type">
+            <option value="Pelanggan Retail">Pelanggan Retail</option>
+            <option value="Reseller Resmi">Reseller Resmi</option>
+            <option value="Mitra Butik">Mitra Butik</option>
+            <option value="Grosir">Grosir</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-payment">Metode Bayar</label>
+          <select id="f-payment">
+            <option value="Tunai / Cash">Tunai / Cash</option>
+            <option value="QRIS Dinamis">QRIS Dinamis</option>
+            <option value="Transfer Bank Neo Commerce">Transfer Bank Neo Commerce</option>
+            <option value="Transfer Bank BCA">Transfer Bank BCA</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-cashier">Kasir</label>
+        <input id="f-cashier" type="text" />
+      </div>
+
+      <div class="field-grid-2">
+        <div class="field">
+          <label for="f-discount">Diskon Reseller (Rp)</label>
+          <input id="f-discount" type="number" min="0" step="1000" />
+        </div>
+        <div class="field">
+          <label for="f-cash-given">Tunai Diterima (Rp)</label>
+          <input id="f-cash-given" type="number" min="0" step="1000" placeholder="Kosongkan jika non-tunai" />
+        </div>
+      </div>
+
+      <div class="items-editor">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="editor-heading" style="border:none; padding:0;">Produk Hijab</span>
+          <button type="button" id="addItemBtn" class="btn btn-secondary" style="padding:5px 10px; font-size:11px;">+ Tambah Item</button>
+        </div>
+        <div id="itemsEditorList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </aside>
+
+    <!-- Preview Struk Termal -->
+    <section class="preview-pane">
+      <article id="printable-document" class="thermal-receipt-paper">
+        <div class="thermal-header">
+          <img src="./logo.png" alt="Logo Dlingoscarves" class="thermal-logo" />
+          <h2 class="thermal-store-name font-serif">DLINGOSCARVES</h2>
+          <p class="thermal-store-sub">Boutique Hijab &amp; Premium Scarf</p>
+          <p class="thermal-store-address">Bantul, D.I. Yogyakarta • WA: 0812-3456-7890</p>
+        </div>
+
+        <div class="thermal-divider-dashed"></div>
+
+        <div class="thermal-meta">
+          <div class="meta-row">
+            <span>No. Nota:</span>
+            <strong id="v-invoice-no" class="font-mono"></strong>
+          </div>
+          <div class="meta-row">
+            <span>Waktu:</span>
+            <span id="v-date"></span>
+          </div>
+          <div class="meta-row">
+            <span>Pelanggan:</span>
+            <span id="v-customer"></span>
+          </div>
+          <div class="meta-row">
+            <span>Kasir:</span>
+            <span id="v-cashier"></span>
+          </div>
+          <div class="meta-row">
+            <span>Metode:</span>
+            <span id="v-payment"></span>
+          </div>
+        </div>
+
+        <div class="thermal-divider-dashed"></div>
+
+        <div class="thermal-items">
+          <div class="thermal-item-header">
+            <span>PRODUK HIJAB</span>
+            <span>TOTAL</span>
+          </div>
+          <div id="v-items-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div class="thermal-divider-dashed"></div>
+
+        <div class="thermal-totals">
+          <div class="thermal-summary-row">
+            <span>Subtotal:</span>
+            <span id="v-subtotal"></span>
+          </div>
+          <div id="v-discount-row" class="thermal-summary-row text-emerald" style="display:none;">
+            <span>Diskon Reseller:</span>
+            <span id="v-discount"></span>
+          </div>
+          <div class="thermal-summary-row grand-total-thermal">
+            <span>TOTAL:</span>
+            <strong id="v-grand-total"></strong>
+          </div>
+          <div id="v-cash-row" class="thermal-summary-row" style="display:none;">
+            <span>Tunai Diterima:</span>
+            <span id="v-cash-given"></span>
+          </div>
+          <div id="v-change-row" class="thermal-summary-row text-emerald" style="display:none;">
+            <span>Kembalian:</span>
+            <strong id="v-change"></strong>
+          </div>
+          <div class="thermal-summary-row status-badge-row">
+            <span>Status:</span>
+            <span class="status-pill">LUNAS (PAID)</span>
+          </div>
+        </div>
+
+        <div class="thermal-divider-dashed"></div>
+
+        <div class="thermal-bank-info">
+          <div class="thermal-bank-title">Rekening Pembayaran</div>
+          <div>Bank: <strong>Bank Neo Commerce</strong></div>
+          <div>No. Rek: <strong>9010008483940599985</strong></div>
+          <div>a.n. <strong>Dlingoscarves</strong></div>
+        </div>
+
+        <div class="thermal-divider-dashed"></div>
+
+        <div class="thermal-footer">
+          <div class="barcode-sim">||| | |||| || ||| | ||||| |||</div>
+          <p class="thermal-syukron">Syukron Katsiran</p>
+          <p>Terima kasih telah berbelanja di Dlingoscarves Butik.</p>
+          <p class="thermal-retur-note">
+            *Tukar barang maks 2x24 jam dengan membawa nota resmi ini.
+          </p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="./helpers.js"></script>
+  <script>
+    (function () {
+      var H = window.DlingoDocHelpers;
+      var state = H.createDefaultTransaction();
+      state.date = H.formatCurrentDateTime();
+
+      var els = {
+        workspace: document.getElementById('workspace'),
+        paper: document.getElementById('printable-document'),
+        size58Btn: document.getElementById('size58Btn'),
+        size80Btn: document.getElementById('size80Btn'),
+        toggleEditorBtn: document.getElementById('toggleEditorBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        printBtn: document.getElementById('printBtn'),
+        addItemBtn: document.getElementById('addItemBtn'),
+        itemsEditorList: document.getElementById('itemsEditorList'),
+        fInvoiceNo: document.getElementById('f-invoice-no'),
+        fDate: document.getElementById('f-date'),
+        fCustomer: document.getElementById('f-customer'),
+        fCustomerType: document.getElementById('f-customer-type'),
+        fPayment: document.getElementById('f-payment'),
+        fCashier: document.getElementById('f-cashier'),
+        fDiscount: document.getElementById('f-discount'),
+        fCashGiven: document.getElementById('f-cash-given')
+      };
+
+      function syncInputsFromState() {
+        els.fInvoiceNo.value = state.invoice_no;
+        els.fDate.value = state.date;
+        els.fCustomer.value = state.customer;
+        els.fCustomerType.value = state.customerType;
+        els.fPayment.value = state.paymentMethod;
+        els.fCashier.value = state.cashier;
+        els.fDiscount.value = state.discount;
+        els.fCashGiven.value = state.cashGiven === null ? '' : state.cashGiven;
+      }
+
+      function renderItemsEditor() {
+        els.itemsEditorList.textContent = '';
+        state.items.forEach(function (item, idx) {
+          var card = document.createElement('div');
+          card.className = 'item-editor-card';
+
+          var nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.placeholder = 'Nama produk hijab';
+          nameInput.value = item.name;
+          nameInput.addEventListener('input', function () {
+            state.items[idx].name = nameInput.value;
+            renderDocument();
+          });
+
+          var row = document.createElement('div');
+          row.className = 'item-editor-row';
+
+          var variantInput = document.createElement('input');
+          variantInput.type = 'text';
+          variantInput.placeholder = 'Varian/warna';
+          variantInput.value = item.variant;
+          variantInput.addEventListener('input', function () {
+            state.items[idx].variant = variantInput.value;
+            renderDocument();
+          });
+
+          var qtyInput = document.createElement('input');
+          qtyInput.type = 'number';
+          qtyInput.min = '1';
+          qtyInput.placeholder = 'Qty';
+          qtyInput.value = item.qty;
+          qtyInput.addEventListener('input', function () {
+            state.items[idx].qty = Math.max(1, Number(qtyInput.value) || 1);
+            renderDocument();
+          });
+
+          var priceInput = document.createElement('input');
+          priceInput.type = 'number';
+          priceInput.min = '0';
+          priceInput.step = '500';
+          priceInput.placeholder = 'Harga';
+          priceInput.value = item.price;
+          priceInput.addEventListener('input', function () {
+            state.items[idx].price = Math.max(0, Number(priceInput.value) || 0);
+            renderDocument();
+          });
+
+          row.appendChild(variantInput);
+          row.appendChild(qtyInput);
+          row.appendChild(priceInput);
+
+          card.appendChild(nameInput);
+          card.appendChild(row);
+
+          if (state.items.length > 1) {
+            var removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn btn-danger-ghost';
+            removeBtn.style.alignSelf = 'flex-end';
+            removeBtn.textContent = 'Hapus Item';
+            removeBtn.addEventListener('click', function () {
+              state.items.splice(idx, 1);
+              renderItemsEditor();
+              renderDocument();
+            });
+            card.appendChild(removeBtn);
+          }
+
+          els.itemsEditorList.appendChild(card);
+        });
+      }
+
+      function renderDocument() {
+        var invNo = state.invoice_no || 'INV-000000';
+        var subtotal = state.items.reduce(function (acc, item) {
+          return acc + ((Number(item.qty) || 0) * (Number(item.price) || 0));
+        }, 0);
+        var discount = Math.max(0, Number(state.discount) || 0);
+        var grandTotal = Math.max(0, subtotal - discount);
+        var hasCash = state.cashGiven !== null && state.cashGiven !== '' && !isNaN(Number(state.cashGiven));
+        var cashGivenNum = hasCash ? Number(state.cashGiven) : null;
+        var changeNum = hasCash ? Math.max(0, cashGivenNum - grandTotal) : null;
+
+        document.title = invNo + ' — Struk Kasir Dlingoscarves';
+        document.getElementById('v-invoice-no').textContent = invNo;
+        document.getElementById('v-date').textContent = state.date || H.formatCurrentDateTime();
+        document.getElementById('v-customer').textContent =
+          (state.customer || 'Pelanggan Umum Butik') + ' (' + (state.customerType || 'Pelanggan Retail') + ')';
+        document.getElementById('v-cashier').textContent = state.cashier || 'Fatimah Az-Zahra';
+        document.getElementById('v-payment').textContent = state.paymentMethod || 'Tunai / Cash';
+
+        var list = document.getElementById('v-items-list');
+        list.textContent = '';
+        state.items.forEach(function (item) {
+          var row = document.createElement('div');
+          row.className = 'thermal-item-row';
+
+          var nameCol = document.createElement('div');
+          nameCol.className = 'thermal-item-name';
+
+          var titleLine = document.createElement('div');
+          var strong = document.createElement('strong');
+          strong.textContent = item.name || 'Produk Hijab';
+          titleLine.appendChild(strong);
+          if (item.variant) {
+            var variantSpan = document.createElement('span');
+            variantSpan.className = 'text-muted';
+            variantSpan.textContent = ' (' + item.variant + ')';
+            titleLine.appendChild(variantSpan);
+          }
+
+          var mathDiv = document.createElement('div');
+          mathDiv.className = 'item-math';
+          mathDiv.textContent = item.qty + ' pcs × ' + H.formatRupiah(item.price);
+
+          nameCol.appendChild(titleLine);
+          nameCol.appendChild(mathDiv);
+
+          var subtotalDiv = document.createElement('div');
+          subtotalDiv.className = 'thermal-item-subtotal';
+          subtotalDiv.textContent = H.formatRupiah(item.qty * item.price);
+
+          row.appendChild(nameCol);
+          row.appendChild(subtotalDiv);
+          list.appendChild(row);
+        });
+
+        document.getElementById('v-subtotal').textContent = H.formatRupiah(subtotal);
+        document.getElementById('v-grand-total').textContent = H.formatRupiah(grandTotal);
+
+        var discRow = document.getElementById('v-discount-row');
+        if (discount > 0) {
+          discRow.style.display = 'flex';
+          document.getElementById('v-discount').textContent = '- ' + H.formatRupiah(discount);
+        } else {
+          discRow.style.display = 'none';
+        }
+
+        var cashRow = document.getElementById('v-cash-row');
+        var changeRow = document.getElementById('v-change-row');
+        if (hasCash) {
+          cashRow.style.display = 'flex';
+          changeRow.style.display = 'flex';
+          document.getElementById('v-cash-given').textContent = H.formatRupiah(cashGivenNum);
+          document.getElementById('v-change').textContent = H.formatRupiah(changeNum);
+        } else {
+          cashRow.style.display = 'none';
+          changeRow.style.display = 'none';
+        }
+      }
+
+      els.size58Btn.addEventListener('click', function () {
+        els.paper.classList.add('size-58');
+        els.size58Btn.classList.add('active');
+        els.size80Btn.classList.remove('active');
+      });
+
+      els.size80Btn.addEventListener('click', function () {
+        els.paper.classList.remove('size-58');
+        els.size80Btn.classList.add('active');
+        els.size58Btn.classList.remove('active');
+      });
+
+      els.fInvoiceNo.addEventListener('input', function () { state.invoice_no = els.fInvoiceNo.value; renderDocument(); });
+      els.fDate.addEventListener('input', function () { state.date = els.fDate.value; renderDocument(); });
+      els.fCustomer.addEventListener('input', function () { state.customer = els.fCustomer.value; renderDocument(); });
+      els.fCustomerType.addEventListener('change', function () { state.customerType = els.fCustomerType.value; renderDocument(); });
+      els.fPayment.addEventListener('change', function () { state.paymentMethod = els.fPayment.value; renderDocument(); });
+      els.fCashier.addEventListener('input', function () { state.cashier = els.fCashier.value; renderDocument(); });
+      els.fDiscount.addEventListener('input', function () { state.discount = els.fDiscount.value; renderDocument(); });
+      els.fCashGiven.addEventListener('input', function () {
+        state.cashGiven = els.fCashGiven.value === '' ? null : Number(els.fCashGiven.value);
+        renderDocument();
+      });
+
+      els.addItemBtn.addEventListener('click', function () {
+        state.items.push({ name: 'Produk Hijab Baru', variant: '', qty: 1, price: 45000 });
+        renderItemsEditor();
+        renderDocument();
+      });
+
+      els.toggleEditorBtn.addEventListener('click', function () {
+        var hidden = els.workspace.classList.toggle('hide-editor');
+        els.toggleEditorBtn.textContent = hidden ? 'Tampilkan Editor' : 'Sembunyikan Editor';
+      });
+
+      els.resetBtn.addEventListener('click', function () {
+        state = H.createDefaultTransaction();
+        state.date = H.formatCurrentDateTime();
+        syncInputsFromState();
+        renderItemsEditor();
+        renderDocument();
+      });
+
+      els.printBtn.addEventListener('click', function () {
+        window.print();
+      });
+
+      syncInputsFromState();
+      renderItemsEditor();
+      renderDocument();
+    })();
+  </script>
+</body>
+</html>
+

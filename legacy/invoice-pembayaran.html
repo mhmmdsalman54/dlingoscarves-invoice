@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice Pembayaran — Dlingoscarves</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #F4F1EA;
+      color: #1E2922;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    .font-serif {
+      font-family: Georgia, Cambria, 'Times New Roman', serif;
+    }
+
+    .font-mono {
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    /* ================= TOOLBAR & PANEL EDIT (NON-PRINT) ================= */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #FAF8F5;
+      border-bottom: 1px solid #E8E4DE;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #2D4A3E;
+    }
+
+    .nav-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: #55635A;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid #E8E4DE;
+      background: #FFFFFF;
+    }
+
+    .nav-link:hover {
+      background: #F0ECE4;
+      color: #2D4A3E;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      border: 1px solid #D1CAC0;
+      color: #2D4A3E;
+    }
+
+    .btn-secondary:hover {
+      background: #F0ECE4;
+    }
+
+    .btn-primary {
+      background: #2D4A3E;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(45, 74, 62, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: #233B31;
+    }
+
+    .btn-danger-ghost {
+      background: #FBEBE8;
+      color: #9E3B2E;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .workspace {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .workspace.hide-editor {
+      grid-template-columns: 1fr;
+      max-width: 780px;
+    }
+
+    .workspace.hide-editor .editor-panel {
+      display: none;
+    }
+
+    .editor-panel {
+      background: #FFFFFF;
+      border: 1px solid #E8E4DE;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+      font-size: 12px;
+    }
+
+    .editor-heading {
+      font-size: 13px;
+      font-weight: 700;
+      color: #2D4A3E;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #F0ECE4;
+    }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #55635A;
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid #E2DDD5;
+      background: #FAF8F5;
+      font-size: 12px;
+      color: #1E2922;
+      font-family: inherit;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: #2D4A3E;
+      background: #FFFFFF;
+    }
+
+    .items-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #F0ECE4;
+    }
+
+    .item-editor-card {
+      background: #FAF8F5;
+      border: 1px solid #EAE6DF;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item-editor-row {
+      display: grid;
+      grid-template-columns: 1fr 64px 96px;
+      gap: 6px;
+    }
+
+    .item-editor-card input {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid #E2DDD5;
+      background: #FFFFFF;
+      font-size: 11px;
+      color: #1E2922;
+      font-family: inherit;
+    }
+
+    .preview-pane {
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ================= INVOICE A4 STYLING (DUPLIKAT ReceiptModal.vue) ================= */
+    .invoice-a4-paper {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 740px;
+      padding: 36px 40px;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      color: #1E2922;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .invoice-letterhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge-img {
+      width: 54px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #E8E4DE;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #2D4A3E;
+      margin: 0;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: #6B7A70;
+      margin: 2px 0 0 0;
+      font-weight: 600;
+    }
+
+    .brand-contact {
+      font-size: 10px;
+      color: #8C9990;
+      margin: 4px 0 0 0;
+    }
+
+    .doc-badge-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .doc-type-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #2D4A3E;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .invoice-number {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1E2922;
+      margin-top: 2px;
+    }
+
+    .stamp-pending {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      background-color: #FEF5EA;
+      color: #9A6218;
+      border: 1px solid #9A6218;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .gold-emerald-separator {
+      height: 3px;
+      background: linear-gradient(90deg, #2D4A3E 0%, #D4AF37 50%, #2D4A3E 100%);
+      margin: 20px 0 16px 0;
+      border-radius: 2px;
+    }
+
+    .invoice-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .meta-card {
+      background: #FAF8F5;
+      border: 1px solid #EAE6DF;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 11px;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 9px;
+      font-weight: 800;
+      color: #6B7A70;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .meta-client-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1E2922;
+    }
+
+    .meta-client-role {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      color: #2D5A43;
+      background-color: #E8F3EE;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-top: 3px;
+      margin-bottom: 6px;
+    }
+
+    .meta-row-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+      color: #4B5563;
+    }
+
+    .invoice-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+
+    .invoice-table thead th {
+      background: #FAF8F5;
+      border-top: 1px solid #E8E4DE;
+      border-bottom: 1px solid #2D4A3E;
+      padding: 10px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #2D4A3E;
+      text-transform: uppercase;
+    }
+
+    .invoice-table tbody td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #F0ECE4;
+    }
+
+    .item-title {
+      font-size: 12px;
+      color: #1E2922;
+    }
+
+    .item-sub {
+      font-size: 11px;
+      color: #6B7A70;
+    }
+
+    .terbilang-cell {
+      padding: 14px 10px;
+      vertical-align: top;
+      background-color: #FAF8F5;
+      border-bottom: 1px solid #E8E4DE;
+      border-right: 1px solid #E8E4DE;
+    }
+
+    .terbilang-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: #6B7A70;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .terbilang-words {
+      font-size: 11px;
+      font-style: italic;
+      color: #2D4A3E;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .totals-summary-cell {
+      padding: 12px 14px;
+      background-color: #FAF8F5;
+      border-bottom: 1px solid #E8E4DE;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 4px;
+      color: #4B5563;
+      gap: 8px;
+    }
+
+    .grand-total-line {
+      font-size: 14px;
+      font-weight: 800;
+      color: #2D4A3E;
+      border-top: 1px solid #D1CAC0;
+      padding-top: 6px;
+      margin-top: 4px;
+    }
+
+    .grand-total-amount {
+      font-size: 16px;
+      color: #2D4A3E;
+    }
+
+    .text-emerald {
+      color: #2D5A43 !important;
+      font-weight: 600;
+    }
+
+    .invoice-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      padding-top: 16px;
+    }
+
+    .bank-box {
+      margin-top: 12px;
+      background: #FAF8F5;
+      border: 1px solid #EAE6DF;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 11px;
+      color: #1E2922;
+      line-height: 1.5;
+    }
+
+    .bank-box-title {
+      font-size: 9px;
+      font-weight: 800;
+      color: #2D4A3E;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .bank-box-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .bank-box-row span {
+      color: #6B7A70;
+      min-width: 54px;
+    }
+
+    .terms-box {
+      font-size: 10px;
+      color: #6B7A70;
+      line-height: 1.5;
+    }
+
+    .terms-title {
+      font-weight: 700;
+      color: #1E2922;
+      margin-bottom: 4px;
+    }
+
+    .terms-list {
+      padding-left: 14px;
+      margin: 0;
+    }
+
+    .signature-box {
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .signature-title {
+      color: #6B7A70;
+      margin-bottom: 46px;
+    }
+
+    .signature-line {
+      border-top: 1px solid #1E2922;
+      padding-top: 6px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .signature-line span {
+      font-size: 10px;
+      color: #6B7A70;
+    }
+
+    .invoice-footer-security {
+      margin-top: 24px;
+      padding-top: 12px;
+      border-top: 1px dashed #E8E4DE;
+      text-align: center;
+    }
+
+    .barcode-sim {
+      font-family: monospace;
+      font-size: 16px;
+      letter-spacing: 4px;
+      font-weight: 800;
+      color: #1E2922;
+    }
+
+    .security-meta {
+      font-size: 9px;
+      color: #8C9990;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .invoice-a4-paper {
+        padding: 24px 20px;
+      }
+    }
+
+    /* ================= PRINT MEDIA QUERY ================= */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .invoice-a4-paper {
+        max-width: none !important;
+        width: 100% !important;
+        padding: 12px 16px !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Toolbar Non-Print -->
+  <header class="toolbar no-print">
+    <div class="toolbar-left">
+      <span class="toolbar-title">Invoice Pembayaran (Dengan VA)</span>
+      <a class="nav-link" href="./invoice-pelunasan.html">Buka Invoice Pelunasan</a>
+      <a class="nav-link" href="./struk.html">Buka Struk Termal</a>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" id="toggleEditorBtn" class="btn btn-secondary">Sembunyikan Editor</button>
+      <button type="button" id="resetBtn" class="btn btn-secondary">Reset Contoh</button>
+      <button type="button" id="printBtn" class="btn btn-primary">Cetak / Simpan PDF</button>
+    </div>
+  </header>
+
+  <main id="workspace" class="workspace">
+    <!-- Panel Edit Data Transaksi -->
+    <aside class="editor-panel no-print" aria-label="Editor Data Faktur">
+      <div class="editor-heading">Data Faktur</div>
+
+      <div class="field-grid-2">
+        <div class="field">
+          <label for="f-invoice-no">No. Invoice</label>
+          <input id="f-invoice-no" type="text" />
+        </div>
+        <div class="field">
+          <label for="f-date">Tanggal</label>
+          <input id="f-date" type="text" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-due-date">Batas Bayar / Jatuh Tempo</label>
+        <input id="f-due-date" type="text" placeholder="cth: 1x24 Jam setelah terbit" />
+      </div>
+
+      <div class="field">
+        <label for="f-customer">Nama Pelanggan</label>
+        <input id="f-customer" type="text" />
+      </div>
+
+      <div class="field-grid-2">
+        <div class="field">
+          <label for="f-customer-type">Tipe Pelanggan</label>
+          <select id="f-customer-type">
+            <option value="Pelanggan Retail">Pelanggan Retail</option>
+            <option value="Reseller Resmi">Reseller Resmi</option>
+            <option value="Mitra Butik">Mitra Butik</option>
+            <option value="Grosir">Grosir</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-payment">Metode Bayar</label>
+          <select id="f-payment">
+            <option value="Tunai / Cash">Tunai / Cash</option>
+            <option value="QRIS Dinamis">QRIS Dinamis</option>
+            <option value="Transfer Bank Neo Commerce">Transfer Bank Neo Commerce</option>
+            <option value="Transfer Bank BCA">Transfer Bank BCA</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-grid-2">
+        <div class="field">
+          <label for="f-cashier">Kasir Bertugas</label>
+          <input id="f-cashier" type="text" />
+        </div>
+        <div class="field">
+          <label for="f-note">Catatan</label>
+          <input id="f-note" type="text" />
+        </div>
+      </div>
+
+      <div class="field-grid-2">
+        <div class="field">
+          <label for="f-discount">Diskon Reseller (Rp)</label>
+          <input id="f-discount" type="number" min="0" step="1000" />
+        </div>
+        <div class="field">
+          <label for="f-cash-given">Tunai Dibayar (Rp)</label>
+          <input id="f-cash-given" type="number" min="0" step="1000" placeholder="Kosongkan jika non-tunai" />
+        </div>
+      </div>
+
+      <div class="items-editor">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="editor-heading" style="border:none; padding:0;">Daftar Item</span>
+          <button type="button" id="addItemBtn" class="btn btn-secondary" style="padding:5px 10px; font-size:11px;">+ Tambah Item</button>
+        </div>
+        <div id="itemsEditorList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </aside>
+
+    <!-- Preview Dokumen Faktur A4 -->
+    <section class="preview-pane">
+      <article id="printable-document" class="invoice-a4-paper">
+        <!-- Kop Surat Resmi Dlingoscarves -->
+        <div class="invoice-letterhead">
+          <div class="brand-left">
+            <img src="./logo.png" alt="Logo Dlingoscarves" class="brand-badge-img" />
+            <div class="brand-meta">
+              <h1 class="brand-title font-serif">Dlingoscarves</h1>
+              <p class="brand-subtitle">Boutique Hijab &amp; Premium Scarf</p>
+              <p class="brand-contact">
+                Jl. Dlingo - Patuk KM 3, Bantul, D.I. Yogyakarta 55783 • WA: 0812-3456-7890 • Email: butik@dlingoscarves.com
+              </p>
+            </div>
+          </div>
+          <div class="doc-badge-right">
+            <div class="doc-type-label">INVOICE PEMBAYARAN</div>
+            <div id="v-invoice-no" class="invoice-number font-mono"></div>
+            <div class="stamp-pending">MENUNGGU PEMBAYARAN</div>
+          </div>
+        </div>
+
+        <div class="gold-emerald-separator"></div>
+
+        <!-- Metadata 2 Kolom -->
+        <div class="invoice-meta-grid">
+          <div class="meta-card">
+            <span class="meta-label">DITUJUKAN KEPADA:</span>
+            <div id="v-customer" class="meta-client-name"></div>
+            <div id="v-customer-type" class="meta-client-role"></div>
+            <div class="meta-row-item">
+              <span>Catatan:</span>
+              <span id="v-note"></span>
+            </div>
+          </div>
+          <div class="meta-card">
+            <span class="meta-label">INFORMASI TRANSAKSI:</span>
+            <div class="meta-row-item">
+              <span>Tanggal Invoice:</span>
+              <strong id="v-date"></strong>
+            </div>
+            <div class="meta-row-item">
+              <span>Jatuh Tempo:</span>
+              <strong id="v-due-date" style="color:#9A6218;"></strong>
+            </div>
+            <div class="meta-row-item">
+              <span>Metode Pembayaran:</span>
+              <strong id="v-payment" class="text-emerald"></strong>
+            </div>
+            <div class="meta-row-item">
+              <span>Kasir / Admin:</span>
+              <span id="v-cashier"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Rincian Produk -->
+        <table class="invoice-table">
+          <thead>
+            <tr>
+              <th style="width: 38px; text-align: center;">No.</th>
+              <th style="text-align: left;">Rincian Produk &amp; Bahan Hijab</th>
+              <th style="width: 90px; text-align: center;">Jumlah</th>
+              <th style="width: 130px; text-align: right;">Harga Satuan</th>
+              <th style="width: 140px; text-align: right;">Total (Rp)</th>
+            </tr>
+          </thead>
+          <tbody id="v-items-body"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" class="terbilang-cell">
+                <div class="terbilang-title">Terbilang:</div>
+                <div id="v-terbilang" class="terbilang-words"></div>
+              </td>
+              <td colspan="2" class="totals-summary-cell">
+                <div class="summary-line">
+                  <span>Subtotal Produk:</span>
+                  <span id="v-subtotal"></span>
+                </div>
+                <div id="v-discount-row" class="summary-line text-emerald" style="display:none;">
+                  <span>Diskon Reseller:</span>
+                  <span id="v-discount"></span>
+                </div>
+                <div class="summary-line grand-total-line">
+                  <span>TOTAL BAYAR:</span>
+                  <strong id="v-grand-total" class="grand-total-amount"></strong>
+                </div>
+                <div id="v-cash-row" class="summary-line cash-line" style="display:none;">
+                  <span>Tunai Dibayar:</span>
+                  <span id="v-cash-given"></span>
+                </div>
+                <div id="v-change-row" class="summary-line text-emerald" style="display:none;">
+                  <span>Kembalian:</span>
+                  <span id="v-change"></span>
+                </div>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <!-- Ketentuan & Tanda Tangan -->
+        <div class="invoice-bottom-grid">
+          <div class="terms-box">
+            <div class="terms-title">Petunjuk Pembayaran:</div>
+            <ul class="terms-list">
+              <li>Mohon lakukan pembayaran sesuai nominal total ke nomor Virtual Account / rekening di bawah ini sebelum jatuh tempo.</li>
+              <li>Konfirmasi bukti transfer ke WhatsApp admin butik untuk verifikasi dan penerbitan Invoice Pelunasan (cap LUNAS).</li>
+              <li>Pesanan diproses setelah pembayaran diterima.</li>
+            </ul>
+            <div class="bank-box">
+              <div class="bank-box-title">Informasi Pembayaran / Virtual Account (VA)</div>
+              <div class="bank-box-row"><span>Bank</span><strong>: Bank Neo Commerce</strong></div>
+              <div class="bank-box-row"><span>No. VA</span><strong class="font-mono">: 9010008483940599985</strong></div>
+              <div class="bank-box-row"><span>a.n.</span><strong>: Dlingoscarves</strong></div>
+            </div>
+          </div>
+          <div class="signature-box">
+            <div class="signature-title">Hormat Kami,</div>
+            <div class="signature-line">
+              <strong id="v-signature-name"></strong>
+              <span>Kasir &amp; Staf Butik Dlingoscarves</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Resmi Dokumen -->
+        <div class="invoice-footer-security">
+          <div class="barcode-sim">||| | |||| || ||| | ||||| ||| ||| |</div>
+          <div id="v-security-meta" class="security-meta"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="./helpers.js"></script>
+  <script>
+    (function () {
+      var H = window.DlingoDocHelpers;
+      function makeInitialState() {
+        var base = H.createDefaultTransaction();
+        base.invoice_no = 'INV-PAY-20261228-001';
+        base.dueDate = '1x24 Jam setelah terbit';
+        base.paymentMethod = 'Transfer Bank Neo Commerce';
+        base.cashGiven = null;
+        return base;
+      }
+      var state = makeInitialState();
+
+      var els = {
+        workspace: document.getElementById('workspace'),
+        toggleEditorBtn: document.getElementById('toggleEditorBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        printBtn: document.getElementById('printBtn'),
+        addItemBtn: document.getElementById('addItemBtn'),
+        itemsEditorList: document.getElementById('itemsEditorList'),
+        fInvoiceNo: document.getElementById('f-invoice-no'),
+        fDate: document.getElementById('f-date'),
+        fDueDate: document.getElementById('f-due-date'),
+        fCustomer: document.getElementById('f-customer'),
+        fCustomerType: document.getElementById('f-customer-type'),
+        fPayment: document.getElementById('f-payment'),
+        fCashier: document.getElementById('f-cashier'),
+        fNote: document.getElementById('f-note'),
+        fDiscount: document.getElementById('f-discount'),
+        fCashGiven: document.getElementById('f-cash-given')
+      };
+
+      function syncInputsFromState() {
+        els.fInvoiceNo.value = state.invoice_no;
+        els.fDate.value = state.date;
+        els.fDueDate.value = state.dueDate || '';
+        els.fCustomer.value = state.customer;
+        els.fCustomerType.value = state.customerType;
+        els.fPayment.value = state.paymentMethod;
+        els.fCashier.value = state.cashier;
+        els.fNote.value = state.note;
+        els.fDiscount.value = state.discount;
+        els.fCashGiven.value = state.cashGiven === null ? '' : state.cashGiven;
+      }
+
+      function renderItemsEditor() {
+        els.itemsEditorList.textContent = '';
+        state.items.forEach(function (item, idx) {
+          var card = document.createElement('div');
+          card.className = 'item-editor-card';
+
+          var nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.placeholder = 'Nama produk hijab';
+          nameInput.value = item.name;
+          nameInput.addEventListener('input', function () {
+            state.items[idx].name = nameInput.value;
+            renderDocument();
+          });
+
+          var row = document.createElement('div');
+          row.className = 'item-editor-row';
+
+          var variantInput = document.createElement('input');
+          variantInput.type = 'text';
+          variantInput.placeholder = 'Varian/warna';
+          variantInput.value = item.variant;
+          variantInput.addEventListener('input', function () {
+            state.items[idx].variant = variantInput.value;
+            renderDocument();
+          });
+
+          var qtyInput = document.createElement('input');
+          qtyInput.type = 'number';
+          qtyInput.min = '1';
+          qtyInput.placeholder = 'Qty';
+          qtyInput.value = item.qty;
+          qtyInput.addEventListener('input', function () {
+            state.items[idx].qty = Math.max(1, Number(qtyInput.value) || 1);
+            renderDocument();
+          });
+
+          var priceInput = document.createElement('input');
+          priceInput.type = 'number';
+          priceInput.min = '0';
+          priceInput.step = '500';
+          priceInput.placeholder = 'Harga';
+          priceInput.value = item.price;
+          priceInput.addEventListener('input', function () {
+            state.items[idx].price = Math.max(0, Number(priceInput.value) || 0);
+            renderDocument();
+          });
+
+          row.appendChild(variantInput);
+          row.appendChild(qtyInput);
+          row.appendChild(priceInput);
+
+          card.appendChild(nameInput);
+          card.appendChild(row);
+
+          if (state.items.length > 1) {
+            var removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn btn-danger-ghost';
+            removeBtn.style.alignSelf = 'flex-end';
+            removeBtn.textContent = 'Hapus Item';
+            removeBtn.addEventListener('click', function () {
+              state.items.splice(idx, 1);
+              renderItemsEditor();
+              renderDocument();
+            });
+            card.appendChild(removeBtn);
+          }
+
+          els.itemsEditorList.appendChild(card);
+        });
+      }
+
+      function renderDocument() {
+        var invNo = state.invoice_no || 'INV-000000';
+        var cashier = state.cashier || 'Fatimah Az-Zahra';
+        var subtotal = state.items.reduce(function (acc, item) {
+          return acc + ((Number(item.qty) || 0) * (Number(item.price) || 0));
+        }, 0);
+        var discount = Math.max(0, Number(state.discount) || 0);
+        var grandTotal = Math.max(0, subtotal - discount);
+        var hasCash = state.cashGiven !== null && state.cashGiven !== '' && !isNaN(Number(state.cashGiven));
+        var cashGivenNum = hasCash ? Number(state.cashGiven) : null;
+        var changeNum = hasCash ? Math.max(0, cashGivenNum - grandTotal) : null;
+
+        document.title = invNo + ' — Invoice Pembayaran Dlingoscarves';
+        document.getElementById('v-invoice-no').textContent = invNo;
+        document.getElementById('v-customer').textContent = state.customer || 'Pelanggan Umum Butik';
+        document.getElementById('v-customer-type').textContent = state.customerType || 'Pelanggan Retail';
+        document.getElementById('v-note').textContent = state.note || 'Transaksi Pembelian Butik';
+        document.getElementById('v-date').textContent = state.date || H.formatCurrentDate();
+        document.getElementById('v-due-date').textContent = state.dueDate || '1x24 Jam setelah terbit';
+        document.getElementById('v-payment').textContent = state.paymentMethod || 'Transfer Bank Neo Commerce';
+        document.getElementById('v-cashier').textContent = cashier;
+        document.getElementById('v-signature-name').textContent = '( ' + cashier + ' )';
+
+        var tbody = document.getElementById('v-items-body');
+        tbody.textContent = '';
+        state.items.forEach(function (item, idx) {
+          var tr = document.createElement('tr');
+
+          var tdNo = document.createElement('td');
+          tdNo.style.textAlign = 'center';
+          tdNo.style.color = '#6B7A70';
+          tdNo.textContent = String(idx + 1);
+
+          var tdName = document.createElement('td');
+          var strong = document.createElement('strong');
+          strong.className = 'item-title';
+          strong.textContent = item.name || 'Produk Hijab';
+          tdName.appendChild(strong);
+          if (item.variant) {
+            var spanVar = document.createElement('span');
+            spanVar.className = 'item-sub';
+            spanVar.textContent = ' • Varian: ' + item.variant;
+            tdName.appendChild(spanVar);
+          }
+
+          var tdQty = document.createElement('td');
+          tdQty.style.textAlign = 'center';
+          tdQty.style.fontWeight = '600';
+          tdQty.textContent = item.qty + ' pcs';
+
+          var tdPrice = document.createElement('td');
+          tdPrice.style.textAlign = 'right';
+          tdPrice.style.color = '#4B5563';
+          tdPrice.textContent = H.formatRupiah(item.price);
+
+          var tdTotal = document.createElement('td');
+          tdTotal.style.textAlign = 'right';
+          tdTotal.style.fontWeight = '700';
+          tdTotal.style.color = '#1E2922';
+          tdTotal.textContent = H.formatRupiah(item.qty * item.price);
+
+          tr.appendChild(tdNo);
+          tr.appendChild(tdName);
+          tr.appendChild(tdQty);
+          tr.appendChild(tdPrice);
+          tr.appendChild(tdTotal);
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById('v-terbilang').textContent = '"' + H.terbilang(grandTotal) + '"';
+        document.getElementById('v-subtotal').textContent = H.formatRupiah(subtotal);
+        document.getElementById('v-grand-total').textContent = H.formatRupiah(grandTotal);
+
+        var discRow = document.getElementById('v-discount-row');
+        if (discount > 0) {
+          discRow.style.display = 'flex';
+          document.getElementById('v-discount').textContent = '- ' + H.formatRupiah(discount);
+        } else {
+          discRow.style.display = 'none';
+        }
+
+        var cashRow = document.getElementById('v-cash-row');
+        var changeRow = document.getElementById('v-change-row');
+        if (hasCash) {
+          cashRow.style.display = 'flex';
+          changeRow.style.display = 'flex';
+          document.getElementById('v-cash-given').textContent = H.formatRupiah(cashGivenNum);
+          document.getElementById('v-change').textContent = H.formatRupiah(changeNum);
+        } else {
+          cashRow.style.display = 'none';
+          changeRow.style.display = 'none';
+        }
+
+        document.getElementById('v-security-meta').textContent =
+          'Invoice tagihan pembayaran resmi Dlingo Scarves • Belum lunas • Waktu: ' + H.formatCurrentDateTime();
+      }
+
+      els.fInvoiceNo.addEventListener('input', function () { state.invoice_no = els.fInvoiceNo.value; renderDocument(); });
+      els.fDate.addEventListener('input', function () { state.date = els.fDate.value; renderDocument(); });
+      els.fDueDate.addEventListener('input', function () { state.dueDate = els.fDueDate.value; renderDocument(); });
+      els.fCustomer.addEventListener('input', function () { state.customer = els.fCustomer.value; renderDocument(); });
+      els.fCustomerType.addEventListener('change', function () { state.customerType = els.fCustomerType.value; renderDocument(); });
+      els.fPayment.addEventListener('change', function () { state.paymentMethod = els.fPayment.value; renderDocument(); });
+      els.fCashier.addEventListener('input', function () { state.cashier = els.fCashier.value; renderDocument(); });
+      els.fNote.addEventListener('input', function () { state.note = els.fNote.value; renderDocument(); });
+      els.fDiscount.addEventListener('input', function () { state.discount = els.fDiscount.value; renderDocument(); });
+      els.fCashGiven.addEventListener('input', function () {
+        state.cashGiven = els.fCashGiven.value === '' ? null : Number(els.fCashGiven.value);
+        renderDocument();
+      });
+
+      els.addItemBtn.addEventListener('click', function () {
+        state.items.push({ name: 'Produk Hijab Baru', variant: '', qty: 1, price: 45000 });
+        renderItemsEditor();
+        renderDocument();
+      });
+
+      els.toggleEditorBtn.addEventListener('click', function () {
+        var hidden = els.workspace.classList.toggle('hide-editor');
+        els.toggleEditorBtn.textContent = hidden ? 'Tampilkan Editor' : 'Sembunyikan Editor';
+      });
+
+      els.resetBtn.addEventListener('click', function () {
+        state = makeInitialState();
+        syncInputsFromState();
+        renderItemsEditor();
+        renderDocument();
+      });
+
+      els.printBtn.addEventListener('click', function () {
+        window.print();
+      });
+
+      syncInputsFromState();
+      renderItemsEditor();
+      renderDocument();
+    })();
+  </script>
+</body>
+</html>
+
